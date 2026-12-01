@@ -51,6 +51,7 @@ RUN pip install --no-cache-dir -r requirements-dev.txt
 COPY --chown=appuser:appgroup tests/ ./tests/
 COPY --chown=appuser:appgroup pytest.ini .
 COPY --chown=appuser:appgroup .coveragerc .
+COPY --chown=appuser:appgroup ruff.toml .
 
 RUN chown appuser:appgroup /app
 
