@@ -3,8 +3,6 @@
 API REST para gestionar notificaciones de usuarios autenticados y simular su envío mediante Email, SMS y Push Notification.
 
 
-# Notification API — Take Home Challenge
-
 [![CI/CD Pipeline](https://github.com/cristianferrarys/challenge_api/actions/workflows/ci-cd.yml/badge.svg?branch=master)](https://github.com/cristianferrarys/challenge_api/actions/workflows/ci-cd.yml)
 ![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
