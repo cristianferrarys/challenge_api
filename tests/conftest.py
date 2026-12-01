@@ -1,7 +1,10 @@
 import os
 os.environ["APP_ENV"] = "testing"
-
 import pytest
+
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+from alembic.runtime.migration import MigrationContext
 
 from sqlalchemy import text
 from httpx import ASGITransport, AsyncClient
@@ -40,8 +43,27 @@ async def client():
             ):
                 raise RuntimeError("Unsafe database connection")
 
-            # Crear tablas si no existen
-            await conn.run_sync(Base.metadata.create_all)
+            # Obtener últimas revisiones de Alembic
+            config = Config("alembic.ini")
+            script = ScriptDirectory.from_config(config)
+
+            expected_heads = set(script.get_heads())
+
+            # Obtener revisiones aplicadas en PostgreSQL
+            current_heads = await conn.run_sync(
+                lambda sync_conn: set(
+                    MigrationContext.configure(
+                        sync_conn
+                    ).get_current_heads()
+                )
+            )
+
+            # Validar que las migraciones estén actualizadas
+            if current_heads != expected_heads:
+                raise RuntimeError(
+                    "Test database migrations are not up to date. "
+                    "Run: APP_ENV=testing alembic upgrade head"
+                )
 
             # Limpiar registros de testing
             for table in reversed(Base.metadata.sorted_tables):
