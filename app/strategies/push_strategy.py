@@ -47,3 +47,15 @@ class PushStrategy(NotificationStrategy):
             "Push simulated: notification_id=%s, status=SENT",
             notification.id,
         )
+    def validate(
+        self,
+        notification: Notification,
+    ) -> None:
+
+        if not re.fullmatch(
+            r"[A-Za-z0-9_:\-]{20,512}",
+            notification.destinatario,
+        ):
+            raise InvalidRecipientError(
+                "Invalid device token"
+            )

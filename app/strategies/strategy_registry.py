@@ -1,7 +1,7 @@
 from app.strategies.notification_strategy import (
     NotificationStrategy,
 )
-from app.core.exceptions import InvalidRecipientError
+from app.core.exceptions import UnsupportedChannelError
 
 class StrategyRegistry:
     def __init__(
@@ -23,6 +23,6 @@ class StrategyRegistry:
         )
 
         if strategy is None:
-            raise InvalidRecipientError(f"Unsupported channel: {channel}")
+            raise UnsupportedChannelError(f"Unsupported channel: {channel}")
 
         return strategy

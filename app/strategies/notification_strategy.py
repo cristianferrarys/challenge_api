@@ -14,3 +14,10 @@ class NotificationStrategy(ABC):
         notification: Notification,
     ) -> None:
         pass
+
+    @abstractmethod
+    def validate(
+        self,
+        notification: Notification,
+    ) -> None:
+        pass

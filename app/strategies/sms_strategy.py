@@ -5,7 +5,10 @@ from app.models.notification import Notification
 from app.strategies.notification_strategy import (
     NotificationStrategy,
 )
-from app.core.exceptions import InvalidRecipientError
+from app.core.exceptions import (
+    InvalidRecipientError,
+    InvalidNotificationContentError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -38,3 +41,20 @@ class SMSStrategy(NotificationStrategy):
             notification.destinatario,
             sent_at,
         )
+    def validate(
+        self,
+        notification: Notification,
+    ) -> None:
+
+        if not re.fullmatch(
+            r"\+[1-9]\d{7,14}",
+            notification.destinatario,
+        ):
+            raise InvalidRecipientError(
+                "Invalid phone number"
+            )
+
+        if len(notification.contenido) > 160:
+            raise InvalidNotificationContentError(
+                "SMS cannot exceed 160 characters"
+            )
