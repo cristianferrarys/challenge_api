@@ -83,3 +83,21 @@ clean: ## Eliminar archivos temporales locales
 	rm -rf .pytest_cache .ruff_cache htmlcov
 	rm -f .coverage coverage.xml
 	find app tests -type d -name __pycache__ -prune -exec rm -rf {} +
+
+# ==========================================
+# Code Quality
+# ==========================================
+
+lint: ## Analizar calidad del codigo
+	$(PYTHON) -m ruff check .
+
+lint-fix: ## Corregir errores automaticamente
+	$(PYTHON) -m ruff check . --fix
+
+format: ## Formatear codigo Python
+	$(PYTHON) -m ruff format .
+
+format-check: ## Verificar formato sin modificar archivos
+	$(PYTHON) -m ruff format --check .
+
+quality: lint format-check ## Verificar calidad y formato
