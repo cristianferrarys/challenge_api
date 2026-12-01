@@ -1,9 +1,7 @@
 """add user_id to notifications
 
 Revision ID: 3876a4114b2a
-Revises: 
-Create Date: 2026-11-26 01:03:43.536814
-
+Revises: 0001_initial_schema
 """
 from typing import Sequence, Union
 
@@ -13,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = '3876a4114b2a'
-down_revision: Union[str, Sequence[str], None] = None
+down_revision: Union[str, Sequence[str], None] = "0001_initial_schema"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
