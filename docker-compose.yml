@@ -92,5 +92,26 @@ services:
         condition: service_completed_successfully
     profiles:
       - testing
+
+  seed:
+    image: challenge-api:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    env_file:
+      - .env
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://challenge:123456@postgres:5432/challenge_db
+    command: ["python", "-m", "app.scripts.seed"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    profiles:
+      - seed
+    restart: "no"
+
+
 volumes:
   postgres_data:
