@@ -82,9 +82,6 @@ async def test_list_only_owned_notifications(client):
     assert data[0]["id"] == notification_b["id"]
 
 
-
-
-
 @pytest.mark.parametrize(
     "method",
     ["GET", "PUT", "DELETE"],
