@@ -1,25 +1,17 @@
+
 from uuid import UUID
 
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from starlette.concurrency import run_in_threadpool
-
 from app.core.exceptions import (
-    UserAlreadyExistsError,
-    UserNotFoundError,
+    NotificationNotFoundError,
+    InvalidNotificationContentError,
 )
 from app.models.notification import Notification
 from app.repositories.noti_repository import NotiRepository
-from app.schemas.notification import NotiCreate, NotiUpdate, NotiResponse
+from app.schemas.notification import NotiCreate, NotiUpdate
 from app.services.notification_service import NotificationService
-
-"""implementando estrategia """
-from app.strategies.strategy_registry import (
-    StrategyRegistry,
-)
-"""implementando estrategia """
-
+from app.strategies.strategy_registry import StrategyRegistry
 
 class NotificationServiceImpl(NotificationService):
 
@@ -45,33 +37,28 @@ class NotificationServiceImpl(NotificationService):
         )
 
         if noti is None:
-            raise UserNotFoundError("Notificación no encontrada")
+            raise NotificationNotFoundError("Notificación no encontrada")
         return noti
 
     async def create(self, data: NotiCreate, user_id: UUID) -> Notification:
 
         strategy = self.registry.get_strategy(data.canal.value)
-        try:
-            async with self.session.begin():
-                notification = Notification(
-                    titulo=data.titulo,
-                    contenido=data.contenido,
-                    canal=strategy.channel,
-                    destinatario=data.destinatario,
-                    user_id=user_id,
-                )
+        notification = Notification(
+            titulo=data.titulo,
+            contenido=data.contenido,
+            canal=strategy.channel,
+            destinatario=data.destinatario,
+            user_id=user_id,
+        )
+        strategy.validate(notification)
 
-                await self.repository.save(notification)
-                await strategy.send(notification)
-            return notification
+        async with self.session.begin():
+            await self.repository.save(notification)
+            await strategy.send(notification)
+        return notification
 
-        except IntegrityError as exc:
-            # También protege frente a altas concurrentes.
-            raise UserAlreadyExistsError(
-                "El email ya está registrado"
-            ) from exc
 
-    async def get_by_id(self, noti_id: UUID, user_id: UUID) -> NotiResponse:
+    async def get_by_id(self, noti_id: UUID, user_id: UUID) -> Notification:
         return await self._get_owned_notification(
             noti_id,
             user_id,
@@ -83,23 +70,25 @@ class NotificationServiceImpl(NotificationService):
         user_id: UUID,
         data: NotiUpdate,
     ) -> Notification:
-        try:
-            async with self.session.begin():
-                noti = await self._get_owned_notification(
-                    noti_id,
-                    user_id,
-                )
-                changes = data.model_dump(exclude_unset=True)
+        async with self.session.begin():
+            noti = await self._get_owned_notification(
+                noti_id,
+                user_id,
+            )
+            changes = data.model_dump(exclude_unset=True)
+            for field, value in changes.items():
+                if value is None:
+                    raise InvalidNotificationContentError(
+                        f"{field} no puede ser null"
+                    )
+                setattr(noti, field, value)
+            # Obtener la estrategia correspondiente
+            strategy = self.registry.get_strategy(noti.canal)
+            # Validar el estado actualizado
+            strategy.validate(noti)
+            await self.repository.save(noti)
+        return noti
 
-                for field, value in changes.items():
-                    if value is None:
-                        raise UserAlreadyExistsError(f"{field} no puede ser null")
-                    setattr(noti, field, value)
-
-                await self.repository.save(noti)
-            return noti
-        except IntegrityError as exc:
-            raise UserAlreadyExistsError("Error cambios ") from exc
 
     async def get_my_notifications(
         self,
