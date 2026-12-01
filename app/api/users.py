@@ -1,5 +1,4 @@
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 
@@ -60,9 +59,9 @@ async def get_user(auth_user: UserDep):
     response_model=UserResponse,
 )
 async def update_user(
-    user_id: UUID,
+    user_id: UserDep,
     data: UserUpdate,
     service: ServiceDep,
 ):
-    return await service.update(user_id, data)
+    return await service.update(user_id.id, data)
 
