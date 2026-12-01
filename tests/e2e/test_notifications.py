@@ -6,6 +6,7 @@ from app.repositories.noti_repository_impl import (
     NotiRepositoryImpl,
 )
 
+from app.strategies.email_strategy import EmailStrategy
 
 async def authenticate(client):
 
@@ -180,3 +181,48 @@ async def test_notification_update_ok(client, mocker):
     assert data["destinatario"] == notification_update["destinatario"]
     spy_find.assert_awaited_once()
     spy_save.assert_awaited_once_with(notification)
+
+
+
+async def test_update_notification_without_resend(client, mocker):
+
+    headers = await authenticate(client)
+
+    payload = {
+        "titulo": "Notificacion original",
+        "contenido": "Contenido original",
+        "canal": "email",
+        "destinatario": "test@example.com",
+    }
+
+    response = await client.post(
+        "/notifications",
+        headers=headers,
+        json=payload,
+    )
+
+    assert response.status_code == 201
+
+    notification_id = response.json()["id"]
+
+    spy_validate = mocker.spy(EmailStrategy, "validate")
+    spy_send = mocker.spy(EmailStrategy, "send")
+
+    payload_update = {
+        **payload,
+        "titulo": "Notificacion actualizada",
+        "destinatario": "update@example.com",
+    }
+
+    response = await client.put(
+        f"/notifications/{notification_id}",
+        headers=headers,
+        json=payload_update,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["titulo"] == payload_update["titulo"]
+    assert response.json()["destinatario"] == payload_update["destinatario"]
+
+    spy_validate.assert_called_once()
+    spy_send.assert_not_called()
