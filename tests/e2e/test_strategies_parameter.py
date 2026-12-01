@@ -1,73 +1,68 @@
-
 import pytest
-
-from app.strategies.email_strategy import EmailStrategy
-from app.strategies.sms_strategy import SMSStrategy
-from app.strategies.push_strategy import PushStrategy
 from tests.e2e.test_notifications import authenticate
 
 @pytest.mark.parametrize(
-    "canal, destinatario, strategy",
+    "canal, destinatario, contenido",
     [
-        (
-            "email",
-            "test@example.com",
-            EmailStrategy,
-        ),
-        (
-            "sms",
-            "+5493875123456",
-            SMSStrategy,
-        ),
-        (
-            "push",
-            "device_token_12345678901234567890",
-            PushStrategy,
-        ),
+        ("email", "email-invalido", "Mensaje de prueba"),
+        ("sms", "123456789", "Mensaje de prueba"),
+        ("sms", "+5493875123456", "A" * 161),
+        ("push", "token-corto", "Mensaje de prueba"),
     ],
-    ids=["email", "sms", "push"],
+    ids=[
+        "invalid-email",
+        "invalid-phone",
+        "invalid-sms-content",
+        "invalid-push-token",
+    ],
 )
-async def test_notification_strategy(
+async def test_update_notification_invalid(
     client,
-    mocker,
     canal,
     destinatario,
-    strategy,
+    contenido,
 ):
 
     headers = await authenticate(client)
 
-    spy = mocker.spy(strategy, "send")
-
     payload = {
-        "titulo": "Test notification",
-        "contenido": "Mensaje de prueba",
-        "canal": canal,
-        "destinatario": destinatario,
+        "titulo": "Notificacion original",
+        "contenido": "Contenido original",
+        "canal": "email",
+        "destinatario": "test@example.com",
     }
 
     response = await client.post(
         "/notifications",
-        json=payload,
         headers=headers,
+        json=payload,
     )
 
     assert response.status_code == 201
 
-    data = response.json()
+    original = response.json()
+    notification_id = original["id"]
 
-    assert data["canal"] == canal
-    assert data["destinatario"] == destinatario
-    assert data["titulo"] == payload["titulo"]
-    assert data["contenido"] == payload["contenido"]
+    response = await client.put(
+        f"/notifications/{notification_id}",
+        headers=headers,
+        json={
+            "titulo": "Notificacion actualizada",
+            "contenido": contenido,
+            "canal": canal,
+            "destinatario": destinatario,
+        },
+    )
 
-    spy.assert_awaited_once()
+    assert response.status_code == 422
 
-    # Verificar persistencia
+    # Verificar que los cambios no se persistieron
     response = await client.get(
-        f"/notifications/{data['id']}",
-        headers = headers,
+        f"/notifications/{notification_id}",
+        headers=headers,
     )
 
     assert response.status_code == 200
-    assert response.json() == data
+
+    for field in payload:
+        assert response.json()[field] == original[field]
