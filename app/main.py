@@ -8,7 +8,7 @@ from app.api.auth import router as auth_router
 from app.api.notifications import router as noti_router
 from app.core.exception_handlers import register_exception_handlers
 from app.core.database import engine
-
+from app.api.health import router as health_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -36,3 +36,4 @@ register_exception_handlers(app)
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(noti_router)
+app.include_router(health_router)
