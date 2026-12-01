@@ -2,6 +2,19 @@
 
 API REST para gestionar notificaciones de usuarios autenticados y simular su envío mediante Email, SMS y Push Notification.
 
+
+# Notification API — Take Home Challenge
+
+[![CI/CD Pipeline](https://github.com/cristianferrarys/challenge_api/actions/workflows/ci-cd.yml/badge.svg?branch=master)](https://github.com/cristianferrarys/challenge_api/actions/workflows/ci-cd.yml)
+![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-Async-D71F00)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Pytest](https://img.shields.io/badge/Testing-Pytest-0A9EDC?logo=pytest&logoColor=white)
+![Ruff](https://img.shields.io/badge/Code%20Quality-Ruff-D7FF64?logo=ruff&logoColor=black)
+
+
 ## Características
 
 - Registro e inicio de sesión con JWT y contraseñas protegidas mediante Argon2.
