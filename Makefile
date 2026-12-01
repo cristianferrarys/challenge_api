@@ -64,7 +64,7 @@ seed: ## Generar datos de demostracion
 # ==========================================
 
 test: ## Construir y ejecutar tests en Docker
-	$(COMPOSE) build tests
+	$(COMPOSE) build migrate-test tests
 	$(COMPOSE) run --rm migrate-test
 	$(COMPOSE) run --rm tests
 

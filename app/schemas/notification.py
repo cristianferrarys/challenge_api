@@ -9,7 +9,7 @@ class NotiCreate(BaseModel):
     titulo: str = Field(min_length=2, max_length=100)
     contenido: str = Field(min_length=2, max_length=200)
     canal: NotificationChannel
-    destinatario: str = Field(min_length=2, max_length=100)
+    destinatario: str = Field(min_length=2, max_length=512)
 
 
 class NotiUpdate(BaseModel):
@@ -17,7 +17,7 @@ class NotiUpdate(BaseModel):
     titulo: str = Field(min_length=2, max_length=100)
     contenido: str = Field(min_length=2, max_length=200)
     canal: NotificationChannel | None = None
-    destinatario: str = Field(min_length=2, max_length=100)
+    destinatario: str = Field(min_length=2, max_length=512)
 
 
 class NotiResponse(BaseModel):

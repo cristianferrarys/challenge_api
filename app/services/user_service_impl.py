@@ -33,9 +33,7 @@ class UserServiceImpl(UserService):
         try:
             async with self.session.begin():
                 existing = await self.repository.find_by_email(data.email)
-                print(">>> existing:", existing)  # TEMPORAL
                 if existing:
-                    print(">>> ENTRANDO AL RAISE")  # temporal
                     raise UserAlreadyExistsError("El email ya está registrado")
 
                 user = User(name=data.name, email=data.email, password=hashed_password)
