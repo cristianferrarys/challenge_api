@@ -21,6 +21,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runtime
     image: challenge-api:local
     env_file:
       - .env
@@ -37,6 +38,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runtime
     env_file:
       - .env
     environment:
@@ -62,6 +64,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runtime
     env_file:
       - .env.test
     environment:
@@ -73,5 +76,21 @@ services:
         condition: service_healthy
     restart: "no"
 
+  tests:
+    image: challenge-api:test
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: testing
+    env_file:
+      - .env.test
+    environment:
+      APP_ENV: testing
+      DATABASE_URL: postgresql+asyncpg://challenge_test:test_password@postgres:5432/challenge_test
+    depends_on:
+      migrate-test:
+        condition: service_completed_successfully
+    profiles:
+      - testing
 volumes:
   postgres_data:

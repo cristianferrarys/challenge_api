@@ -38,3 +38,22 @@ USER appuser
 EXPOSE 8000
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+
+FROM runtime AS testing
+
+USER root
+
+COPY requirements-dev.txt .
+
+RUN pip install --no-cache-dir -r requirements-dev.txt
+
+COPY --chown=appuser:appgroup tests/ ./tests/
+COPY --chown=appuser:appgroup pytest.ini .
+COPY --chown=appuser:appgroup .coveragerc .
+
+RUN chown appuser:appgroup /app
+
+USER appuser
+
+CMD ["python", "-m", "pytest"]

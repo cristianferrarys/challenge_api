@@ -23,7 +23,7 @@ async def client():
         or engine.url.database != "challenge_test"
         or engine.url.username != "challenge_test"
         or engine.url.port != 5432
-        or engine.url.host not in ("localhost", "127.0.0.1")
+        or engine.url.host not in ("localhost", "127.0.0.1","postgres",)
     ):
         raise RuntimeError("Unsafe testing configuration")
 

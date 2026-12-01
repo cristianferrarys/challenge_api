@@ -15,14 +15,12 @@ venv/
 !.env.example
 !.env.test.example
 
-# Testing
-tests/
+# Testing reports
 .pytest_cache/
 .coverage
 .coverage.*
 htmlcov/
 coverage.xml
-requirements-dev.txt
 
 # IDE
 .idea/
