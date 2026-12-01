@@ -1,3 +1,6 @@
+import pytest
+
+
 async def authenticate(client, email):
 
     password = "Password123!"
@@ -79,7 +82,7 @@ async def test_list_only_owned_notifications(client):
     assert data[0]["id"] == notification_b["id"]
 
 
-import pytest
+
 
 
 @pytest.mark.parametrize(

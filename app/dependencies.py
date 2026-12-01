@@ -1,35 +1,25 @@
 from typing import Annotated
 
 from fastapi import Depends
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
-from app.repositories.user_repository import UserRepository
-from app.repositories.user_repository_impl import UserRepositoryImpl
-from app.services.user_service import UserService
-from app.services.user_service_impl import UserServiceImpl
-
-"""auth"""
-from fastapi.security import OAuth2PasswordBearer
-
-from app.core.database import SessionLocal
+from app.core.database import SessionLocal, get_db
 from app.models.user import User
-from app.services.auth_service import AuthService
-from app.services.auth_service_impl import AuthServiceImpl
-
-"""auth"""
 from app.repositories.noti_repository import NotiRepository
 from app.repositories.noti_repository_impl import NotiRepositoryImpl
+from app.repositories.user_repository import UserRepository
+from app.repositories.user_repository_impl import UserRepositoryImpl
+from app.services.auth_service import AuthService
+from app.services.auth_service_impl import AuthServiceImpl
 from app.services.notification_service import NotificationService
 from app.services.notification_service_impl import NotificationServiceImpl
-
-"""stragia """
+from app.services.user_service import UserService
+from app.services.user_service_impl import UserServiceImpl
 from app.strategies.email_strategy import EmailStrategy
 from app.strategies.push_strategy import PushStrategy
 from app.strategies.sms_strategy import SMSStrategy
 from app.strategies.strategy_registry import StrategyRegistry
-
-"""stragia """
 
 
 def get_user_repository(
