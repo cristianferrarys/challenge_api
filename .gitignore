@@ -15,3 +15,18 @@ coverage.xml
 
 !.env.example
 !.env.test.example
+
+
+# Python
+*.py[cod]
+
+# Coverage
+.coverage
+.coverage.*
+
+# Code quality
+.ruff_cache/
+.mypy_cache/
+
+# IDE
+.vscode/
