@@ -1,0 +1,37 @@
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Git
+.git/
+.gitignore
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Testing
+tests/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+requirements-dev.txt
+
+# IDE
+.idea/
+.vscode/
+
+# Cache
+.ruff_cache/
+.mypy_cache/
+
+# Documentation
+*.pdf
+*.zip
