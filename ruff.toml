@@ -1,0 +1,34 @@
+
+target-version = "py310"
+line-length = 88
+
+extend-exclude = [
+    "alembic/versions",
+    "htmlcov",
+    "venv",
+    ".venv",
+]
+
+[lint]
+select = [
+    "E",      # Errores de estilo
+    "W",      # Advertencias de estilo
+    "F",      # Pyflakes
+    "I",      # Ordenamiento de imports
+    "B",      # Bugbear
+    "UP",     # Modernizacion de Python
+    "SIM",    # Simplificacion de codigo
+]
+
+ignore = [
+    "E501",   # Longitud de linea
+]
+
+[lint.per-file-ignores]
+"tests/conftest.py" = ["E402"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+skip-magic-trailing-comma = false
