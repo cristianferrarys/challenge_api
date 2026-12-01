@@ -12,6 +12,7 @@ API REST para gestionar notificaciones de usuarios autenticados y simular su env
 ![Pytest](https://img.shields.io/badge/Testing-Pytest-0A9EDC?logo=pytest&logoColor=white)
 ![Ruff](https://img.shields.io/badge/Code%20Quality-Ruff-D7FF64?logo=ruff&logoColor=black)
 
+![Tests](https://img.shields.io/badge/Tests-30%20passed-brightgreen)
 
 ## Características
 
