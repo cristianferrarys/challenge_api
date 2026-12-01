@@ -6,8 +6,6 @@ FullStack_Challenge_Notificaciones.pdf
 .idea
 
 # Testing
-.coverage
-.coverage.*
 htmlcov/
 coverage.xml
 
