@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
+
 from app.models.user import User
+
 
 class UserRepository(ABC):
     @abstractmethod

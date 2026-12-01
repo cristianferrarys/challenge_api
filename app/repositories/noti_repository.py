@@ -5,7 +5,6 @@ from app.models.notification import Notification
 
 
 class NotiRepository(ABC):
-
     @abstractmethod
     async def save(
         self,

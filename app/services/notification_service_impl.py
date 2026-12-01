@@ -1,11 +1,10 @@
-
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import (
-    NotificationNotFoundError,
     InvalidNotificationContentError,
+    NotificationNotFoundError,
 )
 from app.models.notification import Notification
 from app.repositories.noti_repository import NotiRepository
@@ -13,8 +12,8 @@ from app.schemas.notification import NotiCreate, NotiUpdate
 from app.services.notification_service import NotificationService
 from app.strategies.strategy_registry import StrategyRegistry
 
-class NotificationServiceImpl(NotificationService):
 
+class NotificationServiceImpl(NotificationService):
     def __init__(
         self,
         repository: NotiRepository,
@@ -23,13 +22,14 @@ class NotificationServiceImpl(NotificationService):
     ):
         self.repository = repository
         self.session = session
-        self.registry= registry
+        self.registry = registry
 
     """metodo globar """
+
     async def _get_owned_notification(
-            self,
-            noti_id: UUID,
-            user_id: UUID,
+        self,
+        noti_id: UUID,
+        user_id: UUID,
     ) -> Notification:
         noti = await self.repository.find_by_id_and_user_id(
             noti_id,
@@ -57,7 +57,6 @@ class NotificationServiceImpl(NotificationService):
             await strategy.send(notification)
         return notification
 
-
     async def get_by_id(self, noti_id: UUID, user_id: UUID) -> Notification:
         return await self._get_owned_notification(
             noti_id,
@@ -78,9 +77,7 @@ class NotificationServiceImpl(NotificationService):
             changes = data.model_dump(exclude_unset=True)
             for field, value in changes.items():
                 if value is None:
-                    raise InvalidNotificationContentError(
-                        f"{field} no puede ser null"
-                    )
+                    raise InvalidNotificationContentError(f"{field} no puede ser null")
                 setattr(noti, field, value)
             # Obtener la estrategia correspondiente
             strategy = self.registry.get_strategy(noti.canal)
@@ -89,13 +86,11 @@ class NotificationServiceImpl(NotificationService):
             await self.repository.save(noti)
         return noti
 
-
     async def get_my_notifications(
         self,
         user_id: UUID,
     ) -> list[Notification]:
         return await self.repository.get_by_user_id(user_id)
-
 
     async def delete(self, noti_id: UUID, user_id: UUID) -> None:
         async with self.session.begin():

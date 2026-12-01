@@ -3,14 +3,17 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 
-from app.dependencies import (get_noti_service,get_current_user,)
+from app.dependencies import (
+    get_current_user,
+    get_noti_service,
+)
+from app.models.user import User
 from app.schemas.notification import (
     NotiCreate,
-    NotiUpdate,
     NotiResponse,
+    NotiUpdate,
 )
 from app.services.notification_service import NotificationService
-from app.models.user import User
 
 router = APIRouter(
     prefix="/notifications",
@@ -27,6 +30,7 @@ UserDep = Annotated[
     Depends(get_current_user),
 ]
 
+
 @router.post(
     "",
     response_model=NotiResponse,
@@ -39,12 +43,17 @@ async def create_noti(
 ):
     return await service.create(data, auth_user.id)
 
+
 @router.get(
     "",
     response_model=list[NotiResponse],
 )
-async def list_noti(service: ServiceDep,auth_user: UserDep,):
+async def list_noti(
+    service: ServiceDep,
+    auth_user: UserDep,
+):
     return await service.get_my_notifications(auth_user.id)
+
 
 @router.get(
     "/{noti_id}",
@@ -68,7 +77,7 @@ async def update_noti(
     service: ServiceDep,
     auth_user: UserDep,
 ):
-    return await service.update(noti_id=noti_id, data=data,user_id=auth_user.id)
+    return await service.update(noti_id=noti_id, data=data, user_id=auth_user.id)
 
 
 @router.delete(

@@ -2,24 +2,21 @@ from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from starlette.concurrency import run_in_threadpool
 
+from app.auth import hash_password
 from app.core.exceptions import (
+    InvalidUserDataError,
     UserAlreadyExistsError,
     UserNotFoundError,
-    InvalidUserDataError,
 )
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
-from app.schemas.user import UserCreate, UserUpdate,Token
+from app.schemas.user import UserCreate, UserUpdate
 from app.services.user_service import UserService
-
-from app.auth import hash_password
 
 
 class UserServiceImpl(UserService):
-
     def __init__(
         self,
         repository: UserRepository,
@@ -35,21 +32,13 @@ class UserServiceImpl(UserService):
         )
         try:
             async with self.session.begin():
-                existing = await self.repository.find_by_email(
-                    data.email
-                )
+                existing = await self.repository.find_by_email(data.email)
                 print(">>> existing:", existing)  # TEMPORAL
                 if existing:
                     print(">>> ENTRANDO AL RAISE")  # temporal
-                    raise UserAlreadyExistsError(
-                        "El email ya está registrado"
-                    )
+                    raise UserAlreadyExistsError("El email ya está registrado")
 
-                user = User(
-                    name=data.name,
-                    email=data.email,
-                    password=hashed_password
-                )
+                user = User(name=data.name, email=data.email, password=hashed_password)
 
                 await self.repository.save(user)
 
@@ -57,17 +46,13 @@ class UserServiceImpl(UserService):
 
         except IntegrityError as exc:
             # También protege frente a altas concurrentes.
-            raise UserAlreadyExistsError(
-                "El email ya está registrado"
-            ) from exc
+            raise UserAlreadyExistsError("El email ya está registrado") from exc
 
     async def get_by_id(self, user_id: UUID) -> User:
         user = await self.repository.find_by_id(user_id)
 
         if user is None:
-            raise UserNotFoundError(
-                "Usuario no encontrado"
-            )
+            raise UserNotFoundError("Usuario no encontrado")
 
         return user
 
@@ -78,24 +63,16 @@ class UserServiceImpl(UserService):
     ) -> User:
         try:
             async with self.session.begin():
-                user = await self.repository.find_by_id(
-                    user_id
-                )
+                user = await self.repository.find_by_id(user_id)
 
                 if user is None:
-                    raise UserNotFoundError(
-                        "Usuario no encontrado"
-                    )
+                    raise UserNotFoundError("Usuario no encontrado")
 
-                changes = data.model_dump(
-                    exclude_unset=True
-                )
+                changes = data.model_dump(exclude_unset=True)
 
                 for field, value in changes.items():
                     if value is None:
-                        raise InvalidUserDataError(
-                            f"{field} no puede ser null"
-                        )
+                        raise InvalidUserDataError(f"{field} no puede ser null")
 
                     setattr(user, field, value)
 
@@ -104,6 +81,4 @@ class UserServiceImpl(UserService):
             return user
 
         except IntegrityError as exc:
-            raise UserAlreadyExistsError(
-                "El email ya está registrado"
-            ) from exc
+            raise UserAlreadyExistsError("El email ya está registrado") from exc

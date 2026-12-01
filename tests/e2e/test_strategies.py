@@ -1,9 +1,6 @@
-import pytest
-
 from app.strategies.email_strategy import EmailStrategy
-from app.strategies.sms_strategy import SMSStrategy
-from app.strategies.push_strategy import PushStrategy
 from tests.e2e.test_notifications import authenticate
+
 
 async def test_email_strategy(client, mocker):
 

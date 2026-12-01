@@ -1,5 +1,7 @@
 import pytest
+
 from tests.e2e.test_notifications import authenticate
+
 
 @pytest.mark.parametrize(
     "canal, destinatario, contenido",

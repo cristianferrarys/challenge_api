@@ -22,9 +22,7 @@ async def authenticate(client, email="test@example.com"):
 
     assert response.status_code == 200, response.text
 
-    headers = {
-        "Authorization": f"Bearer {response.json()['access_token']}"
-    }
+    headers = {"Authorization": f"Bearer {response.json()['access_token']}"}
 
     return user_id, headers
 
@@ -85,13 +83,9 @@ async def test_update_user_without_token(client):
 
 async def test_update_another_user(client):
 
-    user_id_a, headers_a = await authenticate(
-        client, "user_a@example.com"
-    )
+    user_id_a, headers_a = await authenticate(client, "user_a@example.com")
 
-    user_id_b, headers_b = await authenticate(
-        client, "user_b@example.com"
-    )
+    user_id_b, headers_b = await authenticate(client, "user_b@example.com")
 
     # Usuario A intenta modificar al usuario B
     response = await client.patch(
@@ -119,13 +113,9 @@ async def test_update_another_user(client):
 
 async def test_update_user_duplicate_email(client):
 
-    _, headers_a = await authenticate(
-        client, "user_a@example.com"
-    )
+    _, headers_a = await authenticate(client, "user_a@example.com")
 
-    await authenticate(
-        client, "user_b@example.com"
-    )
+    await authenticate(client, "user_b@example.com")
 
     response = await client.patch(
         "/users/me",

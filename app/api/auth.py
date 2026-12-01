@@ -3,12 +3,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from fastapi.security import OAuth2PasswordRequestForm
 
-from app.dependencies import (get_auth_service)
-from app.services.auth_service import AuthService
-
+from app.dependencies import get_auth_service
 from app.schemas.user import Token
-
-
+from app.services.auth_service import AuthService
 
 router = APIRouter(
     prefix="/auth",
@@ -37,4 +34,3 @@ async def login(
         email=form.username,
         password=form.password,
     )
-

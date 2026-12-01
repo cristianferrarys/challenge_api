@@ -1,4 +1,3 @@
-
 class UserNotFoundError(Exception):
     pass
 
@@ -20,6 +19,7 @@ class InvalidUserDataError(Exception):
 
 
 # Notification exceptions
+
 
 class NotificationError(Exception):
     pass

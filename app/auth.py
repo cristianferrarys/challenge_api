@@ -1,4 +1,4 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 import jwt
@@ -6,7 +6,6 @@ from pwdlib import PasswordHash
 from pwdlib.exceptions import UnknownHashError
 
 from app.core.config import settings
-
 
 password_hash = PasswordHash.recommended()
 
@@ -38,16 +37,16 @@ def create_access_token(
     expire = now + (
         expires_delta
         if expires_delta is not None
-        else timedelta(
-            minutes=settings.access_token_expire_minutes
-        )
+        else timedelta(minutes=settings.access_token_expire_minutes)
     )
 
-    to_encode.update({
-        "iat": now,
-        "exp": expire,
-        "type": "access",
-    })
+    to_encode.update(
+        {
+            "iat": now,
+            "exp": expire,
+            "type": "access",
+        }
+    )
 
     return jwt.encode(
         to_encode,
@@ -63,9 +62,7 @@ def verify_access_token(token: str) -> UUID | None:
             token,
             settings.secret_key.get_secret_value(),
             algorithms=[settings.algorithm],
-            options={
-                "require": ["exp", "sub", "iat", "type"]
-            },
+            options={"require": ["exp", "sub", "iat", "type"]},
         )
 
         if payload["type"] != "access":

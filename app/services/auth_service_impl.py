@@ -1,28 +1,24 @@
 from starlette.concurrency import run_in_threadpool
 
 from app.auth import (
-    hash_password,
-    verify_password,
     create_access_token,
+    hash_password,
     verify_access_token,
+    verify_password,
 )
-
 from app.core.exceptions import (
-    InvalidCredentialsError,
     InvalidAccessTokenError,
+    InvalidCredentialsError,
 )
-
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
 from app.schemas.user import Token
 from app.services.auth_service import AuthService
 
-
 DUMMY_HASH = hash_password("dummy-password-not-for-login")
 
 
 class AuthServiceImpl(AuthService):
-
     def __init__(
         self,
         repository: UserRepository,
@@ -46,13 +42,9 @@ class AuthServiceImpl(AuthService):
         )
 
         if user is None or not valid:
-            raise InvalidCredentialsError(
-                "Credenciales inválidas"
-            )
+            raise InvalidCredentialsError("Credenciales inválidas")
 
-        access_token = create_access_token(
-            data={"sub": str(user.id)}
-        )
+        access_token = create_access_token(data={"sub": str(user.id)})
 
         return Token(
             access_token=access_token,
@@ -67,15 +59,11 @@ class AuthServiceImpl(AuthService):
         user_id = verify_access_token(token)
 
         if user_id is None:
-            raise InvalidAccessTokenError(
-                "Token inválido o expirado"
-            )
+            raise InvalidAccessTokenError("Token inválido o expirado")
 
         user = await self.repository.find_by_id(user_id)
 
         if user is None:
-            raise InvalidAccessTokenError(
-                "Usuario no disponible"
-            )
+            raise InvalidAccessTokenError("Usuario no disponible")
 
         return user

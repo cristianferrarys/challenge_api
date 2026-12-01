@@ -4,18 +4,13 @@ import logging
 from app.core.config import settings
 from app.core.database import SessionLocal, engine
 from app.core.exceptions import UserAlreadyExistsError
-
 from app.dependencies import get_strategy_registry
-
-from app.repositories.user_repository_impl import UserRepositoryImpl
 from app.repositories.noti_repository_impl import NotiRepositoryImpl
-
-from app.services.user_service_impl import UserServiceImpl
-from app.services.notification_service_impl import NotificationServiceImpl
-
-from app.schemas.user import UserCreate
+from app.repositories.user_repository_impl import UserRepositoryImpl
 from app.schemas.notification import NotiCreate
-
+from app.schemas.user import UserCreate
+from app.services.notification_service_impl import NotificationServiceImpl
+from app.services.user_service_impl import UserServiceImpl
 
 logging.basicConfig(
     level=logging.INFO,
@@ -59,24 +54,21 @@ def validate_environment() -> None:
         settings.app_env != "development"
         or engine.url.database != "challenge_db"
         or engine.url.username != "challenge"
-        or engine.url.host not in (
+        or engine.url.host
+        not in (
             "localhost",
             "127.0.0.1",
             "postgres",
         )
     ):
-        raise RuntimeError(
-            "Seed is only allowed in the local development database"
-        )
+        raise RuntimeError("Seed is only allowed in the local development database")
 
 
 async def seed_user():
     async with SessionLocal() as session:
         repository = UserRepositoryImpl(session)
 
-        existing = await repository.find_by_email(
-            DEMO_USER["email"]
-        )
+        existing = await repository.find_by_email(DEMO_USER["email"])
 
         if existing:
             logger.info("Demo user already exists")
@@ -91,9 +83,7 @@ async def seed_user():
                 session=session,
             )
 
-            user = await service.create(
-                UserCreate(**DEMO_USER)
-            )
+            user = await service.create(UserCreate(**DEMO_USER))
 
             logger.info("Demo user created")
             return user.id
@@ -102,9 +92,7 @@ async def seed_user():
         async with SessionLocal() as session:
             repository = UserRepositoryImpl(session)
 
-            user = await repository.find_by_email(
-                DEMO_USER["email"]
-            )
+            user = await repository.find_by_email(DEMO_USER["email"])
 
             if user is None:
                 raise
@@ -118,17 +106,13 @@ async def seed_notifications(user_id) -> None:
     async with SessionLocal() as session:
         repository = NotiRepositoryImpl(session)
 
-        notifications = await repository.get_by_user_id(
-            user_id
-        )
+        notifications = await repository.get_by_user_id(user_id)
 
         existing = {
-            (notification.titulo, notification.canal)
-            for notification in notifications
+            (notification.titulo, notification.canal) for notification in notifications
         }
 
     for payload in DEMO_NOTIFICATIONS:
-
         key = (payload["titulo"], payload["canal"])
 
         if key in existing:

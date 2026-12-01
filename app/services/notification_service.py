@@ -1,7 +1,9 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
+
 from app.models.notification import Notification
-from app.schemas.notification import NotiCreate, NotiUpdate,NotiResponse
+from app.schemas.notification import NotiCreate, NotiUpdate
+
 
 class NotificationService(ABC):
     @abstractmethod

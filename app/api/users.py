@@ -3,22 +3,16 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 
 from app.dependencies import (
-    get_user_service,
     get_current_user,
+    get_user_service,
 )
-
 from app.models.user import User
-
 from app.schemas.user import (
     UserCreate,
     UserResponse,
     UserUpdate,
 )
-
 from app.services.user_service import UserService
-
-
-
 
 router = APIRouter(
     prefix="/users",
@@ -35,6 +29,7 @@ UserDep = Annotated[
     Depends(get_current_user),
 ]
 
+
 @router.post(
     "",
     response_model=UserResponse,
@@ -45,6 +40,7 @@ async def create_user(
     service: ServiceDep,
 ):
     return await service.create(data)
+
 
 @router.get(
     "/me",
@@ -64,4 +60,3 @@ async def update_user(
     service: ServiceDep,
 ):
     return await service.update(user_id.id, data)
-

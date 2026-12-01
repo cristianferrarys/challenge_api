@@ -8,7 +8,6 @@ from app.repositories.user_repository import UserRepository
 
 
 class UserRepositoryImpl(UserRepository):
-
     def __init__(self, session: AsyncSession):
         self.session = session
 

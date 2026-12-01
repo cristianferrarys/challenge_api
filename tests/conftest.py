@@ -1,17 +1,16 @@
 import os
+
 os.environ["APP_ENV"] = "testing"
 import pytest
-
 from alembic.config import Config
-from alembic.script import ScriptDirectory
 from alembic.runtime.migration import MigrationContext
-
-from sqlalchemy import text
+from alembic.script import ScriptDirectory
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
 
-from app.main import app
 from app.core.config import settings
 from app.core.database import Base, engine
+from app.main import app
 
 
 @pytest.fixture
@@ -23,24 +22,23 @@ async def client():
         or engine.url.database != "challenge_test"
         or engine.url.username != "challenge_test"
         or engine.url.port != 5432
-        or engine.url.host not in ("localhost", "127.0.0.1","postgres",)
+        or engine.url.host
+        not in (
+            "localhost",
+            "127.0.0.1",
+            "postgres",
+        )
     ):
         raise RuntimeError("Unsafe testing configuration")
 
     try:
         async with engine.begin() as conn:
-
             # Validar conexión real a PostgreSQL
-            result = await conn.execute(
-                text("SELECT current_database(), current_user")
-            )
+            result = await conn.execute(text("SELECT current_database(), current_user"))
 
             database, username = result.one()
 
-            if (
-                database != "challenge_test"
-                or username != "challenge_test"
-            ):
+            if database != "challenge_test" or username != "challenge_test":
                 raise RuntimeError("Unsafe database connection")
 
             # Obtener últimas revisiones de Alembic
@@ -52,9 +50,7 @@ async def client():
             # Obtener revisiones aplicadas en PostgreSQL
             current_heads = await conn.run_sync(
                 lambda sync_conn: set(
-                    MigrationContext.configure(
-                        sync_conn
-                    ).get_current_heads()
+                    MigrationContext.configure(sync_conn).get_current_heads()
                 )
             )
 
@@ -74,7 +70,6 @@ async def client():
             transport=ASGITransport(app=app),
             base_url="http://test",
         ) as test_client:
-
             yield test_client
 
     finally:

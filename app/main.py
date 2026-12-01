@@ -1,14 +1,14 @@
 import logging
-
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-from app.api.users import router as users_router
 from app.api.auth import router as auth_router
-from app.api.notifications import router as noti_router
-from app.core.exception_handlers import register_exception_handlers
-from app.core.database import engine
 from app.api.health import router as health_router
+from app.api.notifications import router as noti_router
+from app.api.users import router as users_router
+from app.core.database import engine
+from app.core.exception_handlers import register_exception_handlers
 
 logging.basicConfig(
     level=logging.INFO,

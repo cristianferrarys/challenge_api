@@ -1,12 +1,11 @@
 from uuid import uuid4
-import copy
 
 from app.models.notification import Notification
 from app.repositories.noti_repository_impl import (
     NotiRepositoryImpl,
 )
-
 from app.strategies.email_strategy import EmailStrategy
+
 
 async def authenticate(client):
 
@@ -33,9 +32,7 @@ async def authenticate(client):
 
     token = response.json()["access_token"]
 
-    return {
-        "Authorization": f"Bearer {token}"
-    }
+    return {"Authorization": f"Bearer {token}"}
 
 
 async def test_create_notification(client):
@@ -77,8 +74,10 @@ async def test_notifications_without_token(client):
 
 
 """test con mock db template """
+
+
 async def test_get_notification_mock(client, mocker):
-    """"login """
+    """ "login"""
     headers = await authenticate(client)
     """"login """
     notification_id = uuid4()
@@ -131,7 +130,9 @@ async def test_notification_not_found(client, mocker):
     # Validar llamada al repositorio
     spy.assert_awaited_once()
 
+
 """test con mock db template """
+
 
 async def test_notification_update_ok(client, mocker):
 
@@ -181,7 +182,6 @@ async def test_notification_update_ok(client, mocker):
     assert data["destinatario"] == notification_update["destinatario"]
     spy_find.assert_awaited_once()
     spy_save.assert_awaited_once_with(notification)
-
 
 
 async def test_update_notification_without_resend(client, mocker):

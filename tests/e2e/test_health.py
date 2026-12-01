@@ -1,4 +1,3 @@
-
 from unittest.mock import AsyncMock
 
 
@@ -31,9 +30,7 @@ async def test_readiness_database_unavailable(
     mock_check = mocker.patch(
         "app.api.health.check_database",
         new_callable=AsyncMock,
-        side_effect=ConnectionError(
-            "Database unavailable"
-        ),
+        side_effect=ConnectionError("Database unavailable"),
     )
 
     response = await client.get("/health/ready")

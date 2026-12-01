@@ -1,4 +1,3 @@
-
 async def test_register_user(client):
 
     user_data = await client.post(
@@ -31,7 +30,6 @@ async def test_login(client):
     assert response.status_code == 201
     data = response.json()
 
-
     response = await client.post(
         "/auth/token",
         data={
@@ -56,7 +54,6 @@ async def test_login_inválidas(client):
     assert response.status_code == 201
     data = response.json()
 
-
     response = await client.post(
         "/auth/token",
         data={
@@ -67,6 +64,7 @@ async def test_login_inválidas(client):
 
     assert response.status_code == 401, response.text
     assert response.json() == {"detail": "Credenciales inválidas"}
+
 
 async def test_create_user_email_duplicado(client):
     user1 = {
@@ -84,4 +82,4 @@ async def test_create_user_email_duplicado(client):
         json=user1,
     )
     assert response2.status_code == 409, response2.text
-    assert response2.json() == {"detail":"El email ya está registrado"}
+    assert response2.json() == {"detail": "El email ya está registrado"}

@@ -1,17 +1,16 @@
-
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from app.core.exceptions import (
-    UserNotFoundError,
-    UserAlreadyExistsError,
-    InvalidCredentialsError,
     InvalidAccessTokenError,
+    InvalidCredentialsError,
+    InvalidNotificationContentError,
+    InvalidRecipientError,
     InvalidUserDataError,
     NotificationNotFoundError,
-    InvalidRecipientError,
-    InvalidNotificationContentError,
     UnsupportedChannelError,
+    UserAlreadyExistsError,
+    UserNotFoundError,
 )
 
 

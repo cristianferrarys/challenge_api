@@ -1,8 +1,9 @@
 from abc import ABC, abstractmethod
+
 from app.models.notification import Notification
 
-class NotificationStrategy(ABC):
 
+class NotificationStrategy(ABC):
     @property
     @abstractmethod
     def channel(self) -> str:

@@ -22,9 +22,7 @@ async def authenticate(client, email):
 
     assert response.status_code == 200, response.text
 
-    return {
-        "Authorization": f"Bearer {response.json()['access_token']}"
-    }
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
 
 async def create_notification(client, headers):
@@ -47,21 +45,13 @@ async def create_notification(client, headers):
 
 async def test_list_only_owned_notifications(client):
 
-    headers_a = await authenticate(
-        client, "user_a@example.com"
-    )
+    headers_a = await authenticate(client, "user_a@example.com")
 
-    headers_b = await authenticate(
-        client, "user_b@example.com"
-    )
+    headers_b = await authenticate(client, "user_b@example.com")
 
-    notification_a = await create_notification(
-        client, headers_a
-    )
+    notification_a = await create_notification(client, headers_a)
 
-    notification_b = await create_notification(
-        client, headers_b
-    )
+    notification_b = await create_notification(client, headers_b)
 
     response = await client.get(
         "/notifications",
@@ -89,7 +79,6 @@ async def test_list_only_owned_notifications(client):
     assert data[0]["id"] == notification_b["id"]
 
 
-
 import pytest
 
 
@@ -102,17 +91,11 @@ async def test_access_another_user_notification(
     method,
 ):
 
-    headers_a = await authenticate(
-        client, "user_a@example.com"
-    )
+    headers_a = await authenticate(client, "user_a@example.com")
 
-    headers_b = await authenticate(
-        client, "user_b@example.com"
-    )
+    headers_b = await authenticate(client, "user_b@example.com")
 
-    notification = await create_notification(
-        client, headers_a
-    )
+    notification = await create_notification(client, headers_a)
 
     notification_id = notification["id"]
 

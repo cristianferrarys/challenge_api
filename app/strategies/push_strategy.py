@@ -1,13 +1,14 @@
 import logging
 import re
 
-from app.models.notification import Notification
 from app.core.exceptions import InvalidRecipientError
+from app.models.notification import Notification
 from app.strategies.notification_strategy import (
     NotificationStrategy,
 )
 
 logger = logging.getLogger(__name__)
+
 
 class PushStrategy(NotificationStrategy):
     @property
@@ -47,6 +48,7 @@ class PushStrategy(NotificationStrategy):
             "Push simulated: notification_id=%s, status=SENT",
             notification.id,
         )
+
     def validate(
         self,
         notification: Notification,
@@ -56,6 +58,4 @@ class PushStrategy(NotificationStrategy):
             r"[A-Za-z0-9_:\-]{20,512}",
             notification.destinatario,
         ):
-            raise InvalidRecipientError(
-                "Invalid device token"
-            )
+            raise InvalidRecipientError("Invalid device token")

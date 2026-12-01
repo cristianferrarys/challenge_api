@@ -1,22 +1,21 @@
 import logging
+from html import escape
 
 from email_validator import (
-    validate_email,
     EmailNotValidError,
+    validate_email,
 )
+
 from app.core.exceptions import InvalidRecipientError
 from app.models.notification import Notification
 from app.strategies.notification_strategy import (
     NotificationStrategy,
 )
-from html import escape
-
 
 logger = logging.getLogger(__name__)
 
 
 class EmailStrategy(NotificationStrategy):
-
     @property
     def channel(self) -> str:
         return "email"
@@ -32,9 +31,7 @@ class EmailStrategy(NotificationStrategy):
                 check_deliverability=False,
             )
         except EmailNotValidError as exc:
-            raise InvalidRecipientError(
-                "Invalid email recipient"
-            ) from exc
+            raise InvalidRecipientError("Invalid email recipient") from exc
 
         template = (
             f"<h1>{escape(notification.titulo)}</h1>"
@@ -60,6 +57,4 @@ class EmailStrategy(NotificationStrategy):
                 check_deliverability=False,
             )
         except EmailNotValidError as exc:
-            raise InvalidRecipientError(
-                "Invalid email recipient"
-            ) from exc
+            raise InvalidRecipientError("Invalid email recipient") from exc
